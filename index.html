@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Garments Shop Manager</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;font-family:Arial,sans-serif;color:#172033}
+header{background:#14284b;color:white;padding:22px}
+header h2{margin:0}
+main{padding:15px;max-width:850px;margin:auto}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:white;padding:17px;border-radius:12px;box-shadow:0 2px 8px #0001}
+.card h3{margin:0 0 12px;font-size:15px}
+.number{font-size:23px;font-weight:bold;color:#2457d6}
+button{background:#2457d6;color:white;border:0;padding:12px;border-radius:8px;font-weight:bold}
+input,select{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #ccd5e1;border-radius:8px}
+section{background:white;padding:17px;border-radius:12px;margin-top:15px}
+#items{padding-left:20px}
+</style>
+</head>
+<body>
+<header>
+<h2>Garments Shop Manager</h2>
+<p>Men's Wear | Ladies Wear | Kids Wear</p>
+</header>
+<main>
+<h2>दुकान का डैशबोर्ड</h2>
+<div class="cards">
+<div class="card"><h3>आज की बिक्री</h3><div class="number" id="sales">₹0</div></div>
+<div class="card"><h3>कुल सामान</h3><div class="number" id="count">0</div></div>
+</div>
+<section>
+<h3>नया सामान जोड़ें</h3>
+<input id="name" placeholder="सामान का नाम">
+<select id="category">
+<option>Men's Wear</option>
+<option>Ladies Wear</option>
+<option>Kids Wear</option>
+</select>
+<input id="price" type="number" placeholder="बिक्री रेट">
+<input id="qty" type="number" placeholder="स्टॉक मात्रा">
+<button onclick="addProduct()">सामान सेव करें</button>
+</section>
+<section>
+<h3>सामान की सूची</h3>
+<ul id="items"></ul>
+</section>
+</main>
+<script>
+let products=JSON.parse(localStorage.getItem("garments_products")||"[]");
+function render(){
+document.getElementById("count").textContent=products.length;
+document.getElementById("items").innerHTML="";
+products.forEach(p=>{
+let li=document.createElement("li");
+li.textContent=p.name+" - "+p.category+" - ₹"+p.price+" - स्टॉक "+p.qty;
+document.getElementById("items").appendChild(li);
+});
+}
+function addProduct(){
+let name=document.getElementById("name").value.trim();
+let category=document.getElementById("category").value;
+let price=Number(document.getElementById("price").value);
+let qty=Number(document.getElementById("qty").value);
+if(!name||price<=0||qty<0){alert("सही जानकारी भरें");return;}
+products.push({name,category,price,qty});
+localStorage.setItem("garments_products",JSON.stringify(products));
+document.getElementById("name").value="";
+document.getElementById("price").value="";
+document.getElementById("qty").value="";
+render();
+alert("सामान सेव हो गया!");
+}
+render();
+</script>
+</body>
+</html>
