@@ -3,77 +3,181 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Garments Shop Manager</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f1f5f9;font-family:Arial,sans-serif;color:#172033}
-header{background:#14284b;color:white;padding:22px}
+header{background:#174a8b;color:white;padding:18px}
 header h2{margin:0}
-main{padding:15px;max-width:850px;margin:auto}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:white;padding:17px;border-radius:12px;box-shadow:0 2px 8px #0001}
-.card h3{margin:0 0 12px;font-size:15px}
-.number{font-size:23px;font-weight:bold;color:#2457d6}
-button{background:#2457d6;color:white;border:0;padding:12px;border-radius:8px;font-weight:bold}
-input,select{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #ccd5e1;border-radius:8px}
-section{background:white;padding:17px;border-radius:12px;margin-top:15px}
-#items{padding-left:20px}
+main{padding:15px;max-width:750px;margin:auto}
+.card{background:white;padding:16px;margin:12px 0;border-radius:12px;box-shadow:0 2px 8px #0001}
+h3{margin-top:0;color:#174a8b}
+input,select,button{width:100%;padding:12px;margin:6px 0;border:1px solid #ccd3dd;border-radius:8px;font-size:16px}
+button{background:#174a8b;color:white;border:0;font-weight:bold}
+.green{background:#15803d}
+.orange{background:#d97706}
+.item{padding:12px;border-bottom:1px solid #ddd}
+.number{font-size:25px;font-weight:bold;color:#15803d}
+.small{font-size:13px;color:#64748b}
 </style>
 </head>
 <body>
+
 <header>
 <h2>Garments Shop Manager</h2>
 <p>Men's Wear | Ladies Wear | Kids Wear</p>
 </header>
+
 <main>
-<h2>दुकान का डैशबोर्ड</h2>
-<div class="cards">
-<div class="card"><h3>आज की बिक्री</h3><div class="number" id="sales">₹0</div></div>
-<div class="card"><h3>कुल सामान</h3><div class="number" id="count">0</div></div>
+<div class="card">
+<h3>📊 दुकान का हिसाब</h3>
+बिक्री: ₹<span id="sales">0</span>
+<br><br>
+कुल सामान: <span id="count">0</span>
 </div>
-<section>
-<h3>नया सामान जोड़ें</h3>
+
+<div class="card">
+<h3>➕ नया सामान जोड़ें</h3>
 <input id="name" placeholder="सामान का नाम">
 <select id="category">
 <option>Men's Wear</option>
 <option>Ladies Wear</option>
 <option>Kids Wear</option>
 </select>
-<input id="price" type="number" placeholder="बिक्री रेट">
-<input id="qty" type="number" placeholder="स्टॉक मात्रा">
+<label>Size चुनें</label>
+<select id="size">
+<option>S</option>
+<option>M</option>
+<option>L</option>
+<option>XL</option>
+<option>XXL</option>
+</select>
+<input id="price" type="number" placeholder="बिक्री कीमत ₹">
+<input id="qty" type="number" placeholder="स्टॉक संख्या">
 <button onclick="addProduct()">सामान सेव करें</button>
-</section>
-<section>
-<h3>सामान की सूची</h3>
-<ul id="items"></ul>
-</section>
+</div>
+
+<div class="card">
+<h3>📦 स्टॉक लिस्ट</h3>
+<div id="items"></div>
+</div>
+
+<div class="card">
+<h3>🧾 बिलिंग करें</h3>
+<input id="customer" placeholder="ग्राहक का नाम">
+<select id="billType">
+<option value="simple">साधारण बिल</option>
+<option value="gst">GST बिल</option>
+</select>
+<input id="gstin" placeholder="GST नंबर (GST बिल के लिए)">
+<select id="product"></select>
+<input id="saleQty" type="number" value="1" min="1" placeholder="कितनी संख्या">
+<input id="gstRate" type="number" value="5" placeholder="GST प्रतिशत">
+<button class="green" onclick="makeBill()">बिल बनाएं</button>
+<div id="bill"></div>
+</div>
 </main>
+
 <script>
 let products=JSON.parse(localStorage.getItem("garments_products")||"[]");
-function render(){
-document.getElementById("count").textContent=products.length;
-document.getElementById("items").innerHTML="";
-products.forEach(p=>{
-let li=document.createElement("li");
-li.textContent=p.name+" - "+p.category+" - ₹"+p.price+" - स्टॉक "+p.qty;
-document.getElementById("items").appendChild(li);
-});
+let sales=Number(localStorage.getItem("garments_sales")||0);
+
+function save(){
+localStorage.setItem("garments_products",JSON.stringify(products));
+localStorage.setItem("garments_sales",sales);
+render();
 }
+
 function addProduct(){
 let name=document.getElementById("name").value.trim();
 let category=document.getElementById("category").value;
+let size=document.getElementById("size").value;
 let price=Number(document.getElementById("price").value);
 let qty=Number(document.getElementById("qty").value);
-if(!name||price<=0||qty<0){alert("सही जानकारी भरें");return;}
-products.push({name,category,price,qty});
-localStorage.setItem("garments_products",JSON.stringify(products));
+
+if(!name||price<=0||qty<=0){
+alert("सही नाम, कीमत और स्टॉक भरें");
+return;
+}
+
+products.push({id:Date.now(),name,category,size,price,qty});
+save();
 document.getElementById("name").value="";
 document.getElementById("price").value="";
 document.getElementById("qty").value="";
-render();
 alert("सामान सेव हो गया!");
 }
+
+function render(){
+document.getElementById("sales").textContent=sales.toFixed(2);
+document.getElementById("count").textContent=products.reduce((a,p)=>a+p.qty,0);
+
+document.getElementById("items").innerHTML=products.map(p=>`
+<div class="item">
+<b>${p.name}</b> (${p.category})<br>
+Size: ${p.size} | कीमत: ₹${p.price}<br>
+स्टॉक: ${p.qty}
+<button class="orange" onclick="deleteProduct(${p.id})">हटाएं</button>
+</div>`).join("")||"अभी कोई सामान नहीं है";
+
+document.getElementById("product").innerHTML=
+products.map(p=>`<option value="${p.id}">${p.name} - ${p.size} - ₹${p.price} (स्टॉक ${p.qty})</option>`).join("");
+}
+
+function deleteProduct(id){
+if(confirm("क्या यह सामान हटाना है?")){
+products=products.filter(p=>p.id!==id);
+save();
+}
+}
+
+function makeBill(){
+let id=Number(document.getElementById("product").value);
+let p=products.find(x=>x.id===id);
+let qty=Number(document.getElementById("saleQty").value);
+let customer=document.getElementById("customer").value.trim()||"ग्राहक";
+let type=document.getElementById("billType").value;
+let gstRate=Number(document.getElementById("gstRate").value);
+let gstin=document.getElementById("gstin").value.trim();
+
+if(!p||qty<=0||qty>p.qty){
+alert("सामान या स्टॉक की संख्या सही नहीं है");
+return;
+}
+if(type==="gst"&&(gstRate<0||gstRate>100)){
+alert("GST प्रतिशत सही भरें");
+return;
+}
+
+let subtotal=p.price*qty;
+let gst=type==="gst"?subtotal*gstRate/100:0;
+let total=subtotal+gst;
+
+p.qty-=qty;
+sales+=total;
+save();
+
+let date=new Date().toLocaleString("hi-IN");
+
+document.getElementById("bill").innerHTML=`
+<hr>
+<h2>GARMENTS SHOP</h2>
+<p>ग्राहक: ${customer}</p>
+<p>दिनांक: ${date}</p>
+<p>बिल प्रकार: ${type==="gst"?"GST बिल":"साधारण बिल"}</p>
+${type==="gst"?`<p>GST नंबर: ${gstin||"दर्ज नहीं"}</p>`:""}
+<hr>
+<p>सामान: ${p.name} (${p.size})</p>
+<p>मात्रा: ${qty}</p>
+<p>कीमत: ₹${p.price}</p>
+<p>कुल: ₹${subtotal.toFixed(2)}</p>
+${type==="gst"?`<p>GST (${gstRate}%): ₹${gst.toFixed(2)}</p>`:""}
+<h3>देय राशि: ₹${total.toFixed(2)}</h3>
+<button onclick="window.print()">बिल प्रिंट करें</button>
+`;
+}
+
 render();
 </script>
 </body>
